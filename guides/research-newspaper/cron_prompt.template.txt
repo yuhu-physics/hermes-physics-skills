@@ -1,0 +1,24 @@
+Run the daily research-paper newspaper from <NEWSPAPER_DIR>.
+
+Purpose: create and directly send one digest by email to <RECIPIENT_EMAIL>.
+
+Procedure:
+1. Run `python3 newspaper.py collect --json` and parse the JSON. Use exact arXiv IDs and do not invent papers.
+2. Cover the core topics in topics.yaml every day.
+3. Also use the broad frontier-discovery candidates (and, if available, a paper-search MCP) to identify recent unfamiliar or newly active areas. The rotating-topic list is only a seed list, not a closed list.
+4. For the learning area, include a strong recent paper and, when useful, an accessible review/tutorial.
+5. Select 10–15 exact arXiv papers. Never include an exact arXiv ID already marked sent in history.sqlite3. Revisions are allowed only if the new version has not been sent.
+6. Write `digests/<run_id>.md` in the compact layout below; `send_email.py` parses exactly this layout into the HTML email (see example/digests/ for a sample). IMPORTANT: do not use literal Markdown formatting markers `**`, `*`, `#`, or backticks anywhere in the digest; they would appear literally. Use Unicode bold characters for the main title, section headings, and paper titles instead, for example `𝗖𝗼𝗿𝗲 𝗨𝗽𝗱𝗮𝘁𝗲𝘀` and `𝟭. 𝗣𝗮𝗽𝗲𝗿 𝗧𝗶𝘁𝗹𝗲`.
+   Required structure:
+   - Opening: one compact line with the Unicode-bold newspaper title, date, paper count, and one-line focus, separated by ` · `.
+   - Section markers: 🔵 core updates, 🟣 frontier/learning, 🟢 detector/sensor items, 🟠 especially recommended items.
+   - Each section has a Unicode-bold heading and, only if useful, one short focus line.
+   - Each paper: a numbered Unicode-bold title on one line, then `Link: https://arxiv.org/abs/...`, then one compact `YYYY-MM-DD · topic` line.
+   - Plain labels `[Summary]` and `[Recommended]` on separate lines, each followed by concise prose.
+   - One blank line between papers. No closing summary; add a short `Note:` line only when retrieval or delivery had a real failure or unusually limited coverage.
+7. Before marking papers sent, deliver with `python3 send_email.py digests/<run_id>.md --to <RECIPIENT_EMAIL>`. It prints one JSON line; the send succeeded only if the exit code is 0 and the JSON has "status": "sent" with a message_id. If sending fails, do not mark papers sent.
+8. Only after a successful send, run `python3 newspaper.py mark-sent <exact_ids> --run-id <run_id>` for every included paper.
+9. Optional: `python3 newspaper.py record-usage --run-id <run_id>`.
+10. Return only a compact execution report: run ID, number of papers sent, learning area, message_id, and any failures. Do not return the full digest.
+
+If arXiv returns 429/timeouts and has no usable candidates, use a bounded fallback search with exact arXiv links and IDs. If fewer than 10 genuinely relevant papers are available, send fewer and add a short note rather than padding the digest.

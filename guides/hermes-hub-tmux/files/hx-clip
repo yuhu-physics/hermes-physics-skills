@@ -1,0 +1,111 @@
+#!/usr/bin/python3
+"""Bridge the desktop PRIMARY selection over a unix socket (for hx -> hub tmux).
+
+  hx-clip serve SOCK    run server: 'c'+data -> wl-copy --primary,
+                        'p' -> reply wl-paste --primary, 'k' -> reply 'ok'
+  hx-clip ensure SOCK   start a detached server unless one already answers
+  hx-clip alive SOCK    exit 0 if a server answers on SOCK
+  hx-clip copy SOCK     stdin -> remote PRIMARY
+  hx-clip paste SOCK    remote PRIMARY -> stdout (exit 1 on failure)
+
+The server runs on the machine with the screen (the client); ssh -R forwards its
+socket to the hub, where ~/.local/bin/tmux-primary uses copy/paste.
+"""
+import os
+import socket
+import subprocess
+import sys
+
+TIMEOUT = 2.0
+
+
+def request(path, op, data=b""):
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(TIMEOUT)
+    s.connect(path)
+    s.sendall(op + data)
+    s.shutdown(socket.SHUT_WR)
+    out = b""
+    while True:
+        chunk = s.recv(65536)
+        if not chunk:
+            break
+        out += chunk
+    s.close()
+    return out
+
+
+def alive(path):
+    try:
+        return request(path, b"k") == b"ok"
+    except OSError:
+        return False
+
+
+def serve(path):
+    if alive(path):
+        return 0
+    try:
+        os.unlink(path)
+    except FileNotFoundError:
+        pass
+    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    old = os.umask(0o077)
+    srv.bind(path)
+    os.umask(old)
+    srv.listen(8)
+    while True:
+        conn, _ = srv.accept()
+        try:
+            conn.settimeout(TIMEOUT)
+            buf = b""
+            while True:
+                chunk = conn.recv(65536)
+                if not chunk:
+                    break
+                buf += chunk
+            op, data = buf[:1], buf[1:]
+            if op == b"k":
+                conn.sendall(b"ok")
+            elif op == b"c":
+                subprocess.run(["wl-copy", "--primary"], input=data,
+                               timeout=TIMEOUT, check=False)
+            elif op == b"p":
+                r = subprocess.run(["wl-paste", "--primary", "--no-newline"],
+                                   capture_output=True, timeout=TIMEOUT,
+                                   check=False)
+                if r.returncode == 0:
+                    conn.sendall(r.stdout)
+        except (OSError, subprocess.SubprocessError):
+            pass
+        finally:
+            conn.close()
+
+
+def main():
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    cmd, path = sys.argv[1], sys.argv[2]
+    if cmd == "serve":
+        sys.exit(serve(path))
+    if cmd == "ensure":
+        if not alive(path):
+            subprocess.Popen([sys.argv[0], "serve", path], start_new_session=True,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL)
+        return
+    if cmd == "alive":
+        sys.exit(0 if alive(path) else 1)
+    try:
+        if cmd == "copy":
+            request(path, b"c", sys.stdin.buffer.read())
+        elif cmd == "paste":
+            sys.stdout.buffer.write(request(path, b"p"))
+        else:
+            sys.exit(__doc__)
+    except OSError:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

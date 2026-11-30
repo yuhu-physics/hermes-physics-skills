@@ -1,0 +1,57 @@
+version: 1
+# Copy to topics.yaml and replace the <...> placeholders with your own interests.
+# arXiv category list: https://arxiv.org/category_taxonomy
+
+papers_per_digest:
+  minimum: 10
+  maximum: 15
+
+# Checked every day. One arXiv query per topic: (any query phrase) AND (any category).
+core_topics:
+  topic_a:
+    label: "<Core topic A, e.g. your main physics area>"
+    categories: [<arxiv-category>, <arxiv-category>]     # e.g. nucl-ex, hep-ex
+    queries:
+      - "<search phrase 1>"
+      - "<search phrase 2>"
+    priority: 4
+  topic_b:
+    label: "<Core topic B>"
+    categories: [<arxiv-category>]
+    queries:
+      - "<search phrase>"
+    priority: 3
+  # add more core topics in the same form
+
+# One of these is added per run, cycling through the list ("learning area").
+# They are seeds; the agent may also pick an unfamiliar, newly active area.
+rotating_topics:
+  - label: "<Learning topic 1>"
+    categories: [<arxiv-category>]
+    queries: ["<search phrase>"]
+  - label: "<Learning topic 2>"
+    categories: [<arxiv-category>]
+    queries: ["<search phrase>"]
+
+selection:
+  recent_window_days: 3
+  max_per_core_topic: 4
+  max_rotating_topic: 4
+  max_frontier_candidates: 12
+  include_reviews_for_new_rotating_topics: true
+  include_revisions: true
+  prefer_primary_research: true
+  require_arxiv_id: true
+  never_repeat_exact_paper: true
+
+# Broad scan of whole categories (newest papers), for discovering new areas.
+discovery:
+  enabled: true
+  label: "Broad frontier scan"
+  categories: [<arxiv-category>, <arxiv-category>]
+  max_recent_results: 25
+
+history:
+  database: history.sqlite3
+  digest_directory: digests
+  rotation_state_file: rotation_state.json

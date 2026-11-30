@@ -1,0 +1,18 @@
+[Unit]
+Description=Reverse SSH tunnel so Hermes on the hub can reach this host
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Fill in <PORT>, <CLIENT>, <HUB>. Every continuation line must end in " \".
+ExecStart=/usr/bin/ssh -N -T \
+  -o BatchMode=yes -o ControlPath=none -o ExitOnForwardFailure=yes \
+  -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
+  -R 127.0.0.1:<PORT>:localhost:22 \
+  -i %h/.ssh/<CLIENT>_to_hub_tunnel_ed25519 -o IdentitiesOnly=yes -o IdentityAgent=none \
+  <HUB>
+Restart=always
+RestartSec=20
+
+[Install]
+WantedBy=default.target

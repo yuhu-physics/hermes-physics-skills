@@ -1,0 +1,50 @@
+#!/bin/sh
+# tmux <-> desktop PRIMARY selection helper (used by ~/.tmux.conf).
+#   tmux-primary copy               : stdin -> PRIMARY selection
+#   tmux-primary paste [CLIENT_PID] : PRIMARY selection -> tmux buffer "primary"
+# Uses wl-clipboard on Wayland, else xclip on X11. Without either tool,
+# copy is a no-op and paste leaves the normal tmux buffer in place.
+#
+# Remote clients (hx from another laptop): hx forwards that laptop's
+# hx-clip socket to /run/user/$UID/hx-clip-<host>.sock and starts the tmux
+# client with HX_CLIP_SOCK set. Copy also goes to every live forwarded
+# socket; paste uses the clicking client's HX_CLIP_SOCK (its own desktop).
+HXCLIP="$HOME/.local/bin/hx-clip"
+case "$1" in
+copy)
+    tmp=$(mktemp) || exit 0
+    cat >"$tmp"
+    for s in /run/user/$(id -u)/hx-clip-*.sock; do
+        [ -S "$s" ] && "$HXCLIP" copy "$s" <"$tmp" >/dev/null 2>&1 &
+    done
+    if [ -n "$WAYLAND_DISPLAY" ] && command -v wl-copy >/dev/null 2>&1; then
+        wl-copy --primary <"$tmp"
+    elif [ -n "$DISPLAY" ] && command -v xclip >/dev/null 2>&1; then
+        xclip -selection primary -in <"$tmp"
+    fi
+    wait
+    rm -f "$tmp"
+    exit 0 ;;
+paste)
+    sock=
+    if [ -n "$2" ] && [ -r "/proc/$2/environ" ]; then
+        sock=$(tr '\0' '\n' <"/proc/$2/environ" | sed -n 's/^HX_CLIP_SOCK=//p')
+    fi
+    if [ -n "$sock" ]; then
+        txt=$("$HXCLIP" paste "$sock" 2>/dev/null; printf x)
+    elif [ -n "$WAYLAND_DISPLAY" ] && command -v wl-paste >/dev/null 2>&1; then
+        txt=$(wl-paste --primary --no-newline 2>/dev/null; printf x)
+    elif [ -n "$DISPLAY" ] && command -v xclip >/dev/null 2>&1; then
+        txt=$(xclip -selection primary -out 2>/dev/null; printf x)
+    else
+        txt=x
+    fi
+    txt=${txt%x}
+    if [ -n "$txt" ]; then
+        printf '%s' "$txt" | tmux load-buffer -b primary -
+        tmux paste-buffer -p -b primary
+    else
+        tmux paste-buffer -p 2>/dev/null
+    fi
+    exit 0 ;;
+esac
