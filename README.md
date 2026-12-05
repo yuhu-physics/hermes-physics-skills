@@ -38,10 +38,18 @@ replaced by placeholders such as <USER>, <ACCOUNT>, <PROJECT_DIR>.
                                          (example/email_preview.html).
 ```
 
+## Tutorials
+
+```
+  tutorials/ai-agents-for-physics/       entry-level tutorial (slides, PDF): what an AI
+                                         coding agent is, install Claude Code, then a
+                                         hands-on UrQMD / PYTHIA / ePIC track
+```
+
 ## Install
 
 ```bash
-git clone https://github.com/EllipticFlow/hermes-physics-skills.git
+git clone https://github.com/yuhu-physics/hermes-physics-skills.git
 cd hermes-physics-skills
 mkdir -p ~/.hermes/skills
 cp -r devops data-science productivity research ~/.hermes/skills/
@@ -54,7 +62,7 @@ Copy only the category folders you want, keeping the category folder
 To update later: `git pull`, then copy again (compare first if you edited a skill).
 
 Or just ask your Hermes agent: "Install the skills from
-https://github.com/EllipticFlow/hermes-physics-skills into ~/.hermes/skills,
+https://github.com/yuhu-physics/hermes-physics-skills into ~/.hermes/skills,
 compare with any skills of the same name first."
 
 If a skill with the same name already exists, compare before overwriting.
