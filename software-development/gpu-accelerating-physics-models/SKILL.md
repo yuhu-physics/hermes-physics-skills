@@ -7,7 +7,7 @@ description: Use when moving a model to GPUs. Port, then validate.
 A model-agnostic procedure. Example of what it gives: a 2+1D viscous hydro on a ~260 x 260 grid went from
 ~70 s to ~0.25 s per event on one A100 (~280x), with results below the CPU compiler-to-compiler difference.
 
-## 0. Decide whether the GPU is worth it (1-2 days)
+## 0. Decide whether the GPU is worth it
 - Profile one representative event of the WHOLE chain first (per step: wall, CPU core-s, I/O bytes, fixed
   vs per-sample cost). Write a per-step table; part of the end-to-end gain often comes from non-GPU fixes
   (I/O, tables regenerated every event, text formats between stages).
