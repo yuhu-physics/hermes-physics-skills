@@ -2,7 +2,7 @@
 
 Shared by Yu Hu (LBNL).
 
-Five skills for using the Hermes agent for physics work on LRC / NERSC /
+Six skills for using the Hermes agent for physics work on LRC / NERSC /
 BNL SDCC, plus two guides. Personal paths, usernames and accounts were
 replaced by placeholders such as <USER>, <ACCOUNT>, <PROJECT_DIR>.
 
@@ -21,6 +21,11 @@ replaced by placeholders such as <USER>, <ACCOUNT>, <PROJECT_DIR>.
                                          search project logs, then session history
   research/physics-analysis-note-writing LaTeX analysis note / QA report structure and
                                          build checks
+  software-development/gpu-accelerating-physics-models
+                                         decide, port, validate and run a physics model
+                                         (hydro/transport/MC) on GPUs: profiling, faithful
+                                         port with a CPU twin, validation ladder, many
+                                         events per GPU, production hygiene
 ```
 
 ## Guides (not skills; for later, once you are comfortable with Hermes)
@@ -52,7 +57,7 @@ replaced by placeholders such as <USER>, <ACCOUNT>, <PROJECT_DIR>.
 git clone https://github.com/yuhu-physics/hermes-physics-skills.git
 cd hermes-physics-skills
 mkdir -p ~/.hermes/skills
-cp -r devops data-science productivity research ~/.hermes/skills/
+cp -r devops data-science productivity research software-development ~/.hermes/skills/
 ```
 
 Copy only the category folders you want, keeping the category folder
