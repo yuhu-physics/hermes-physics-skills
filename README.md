@@ -22,10 +22,13 @@ replaced by placeholders such as <USER>, <ACCOUNT>, <PROJECT_DIR>.
   research/physics-analysis-note-writing LaTeX analysis note / QA report structure and
                                          build checks
   software-development/gpu-accelerating-physics-models
-                                         decide, port, validate and run a physics model
-                                         (hydro/transport/MC) on GPUs: profiling, faithful
-                                         port with a CPU twin, validation ladder, many
-                                         events per GPU, production hygiene
+                                         speed up a simulation chain without losing trust
+                                         in it: measure/profile, same-model vs new-model,
+                                         route per stage (I/O fixes, output-identical CPU
+                                         optimisation, faithful GPU port with CPU twin,
+                                         event parallelism), parallelism test for
+                                         time-ordered codes, validation ladder, review,
+                                         production hygiene, sharing back with authors
 ```
 
 ## Guides (not skills; for later, once you are comfortable with Hermes)
